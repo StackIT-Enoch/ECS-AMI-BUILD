@@ -34,5 +34,5 @@ variable "PATH_TO_PUBLIC_KEY" {
 }
 
 variable "ami_name" {
-  default = "ami-stack-5"
+  default = "ami-ecs-stack-5"
 }

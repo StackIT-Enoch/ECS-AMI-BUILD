@@ -8,7 +8,7 @@ packer {
 }
 
 variable "aws_source_ami" {
-  default = "amzn2-ami-hvm-2.0.20210326.0-x86_64-gp2"
+  default = "amzn2-ami-ecs-hvm-*-x86_64-ebs"
 }
 
 variable "aws_instance_type" {
@@ -16,7 +16,7 @@ variable "aws_instance_type" {
 }
 
 variable "ami_name" {
-  default = "ami-stack-5"
+  default = "ami-ecs-stack-5"
 }
 
 variable "component" {
@@ -39,9 +39,9 @@ variable "aws_region" {
   default = "us-east-1"
 }
 
-data "amazon-ami" "al2" {
+data "amazon-ami" "ecs_al2" {
   filters = {
-    name                = "amzn2-ami-hvm-*-x86_64-gp2"
+    name                = var.aws_source_ami
     root-device-type    = "ebs"
     virtualization-type = "hvm"
   }
@@ -78,7 +78,7 @@ source "amazon-ebs" "amazon_ebs" {
     volume_type           = "gp2"
   }
   region                  = "${var.aws_region}"
-  source_ami              = "${data.amazon-ami.al2.id}"
+  source_ami              = "${data.amazon-ami.ecs_al2.id}"
   ssh_pty                 = true
   ssh_timeout             = "5m"
   ssh_username            = "ec2-user"

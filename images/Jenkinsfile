@@ -23,7 +23,7 @@ pipeline {
 
     environment {
         PATH = "${PATH}:${getTerraformPath()}"
-        AMI_ID="ami-stack-${BUILD_NUMBER}"
+        AMI_ID="ami-ecs-stack-${BUILD_NUMBER}"
         VERSION = "1.0.${BUILD_NUMBER}"
         // LLM_API_KEY = credentials('Claude_API')
     }
@@ -90,8 +90,8 @@ pipeline {
              steps {
                  slackSend (color: '#FFFF00', message: "runner: ${runner}, STARTING PACKER ${action}: Job '${env.JOB_BASE_NAME} [${env.BUILD_NUMBER}]' (${env.BUILD_URL})")
                  sh '''
-                 cd CLIXX-AMI-BUILD/stackterraform/images
-                 sed -i "s/ami-stack-[0-9]*/${AMI_ID}/" ./image.pkr.hcl
+                 cd images
+                 sed -i "s/ami-ecs-stack-[0-9]*/${AMI_ID}/" ./image.pkr.hcl
                  export PACKER_LOG=1
                  export PACKER_LOG_PATH=$WORKSPACE/packer.log
                  /usr/bin/packer build -force image.pkr.hcl 
@@ -103,7 +103,7 @@ pipeline {
             when { expression { params.ACTION == 'full' || params.ACTION == 'tf_apply_scan' || params.ACTION == 'tf_destroy' } }
              steps {
                  sh """
-                 cd CLIXX-AMI-BUILD/stackterraform/instances
+                 cd instances
                  terraform init -upgrade 
                  """                  
             }
@@ -113,7 +113,7 @@ pipeline {
             when { expression { params.ACTION == 'full' || params.ACTION == 'tf_apply_scan' || params.ACTION == 'tf_destroy' } }
              steps {
                  sh """
-                 cd CLIXX-AMI-BUILD/stackterraform/instances
+                 cd instances
                  terraform plan -out=tfplan -input=false ${params.ACTION == 'tf_destroy' ? '-destroy' : ''}
                  """                          
             }
@@ -123,7 +123,7 @@ pipeline {
             when { expression { params.ACTION == 'full' || params.ACTION == 'tf_apply_scan' } }
              steps {
                  sh """
-                 cd CLIXX-AMI-BUILD/stackterraform/instances
+                 cd instances
                  terraform apply -auto-approve
                  """                          
             }
@@ -143,7 +143,7 @@ pipeline {
             when { expression { params.ACTION == 'full' || params.ACTION == 'tf_apply_scan' } }
             steps {
                 sh """
-                cd CLIXX-AMI-BUILD/stackterraform/instances
+                cd instances
                 aws inspector2 list-findings --region us-east-1 \
                 --query 'findings[].{Title:title,Severity:severity,Resource:resources[0].id}' \
                 --output table
@@ -159,7 +159,7 @@ pipeline {
              steps {
                  slackSend (color: '#FFFF00', message: "runner: ${runner}, STARTING ${action}: Job '${env.JOB_BASE_NAME} [${env.BUILD_NUMBER}]' (${env.BUILD_URL})")
                  sh """
-                 cd CLIXX-AMI-BUILD/stackterraform/instances
+                 cd instances
                  terraform destroy -auto-approve
                  """                          
             }

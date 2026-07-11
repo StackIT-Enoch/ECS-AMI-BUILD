@@ -103,7 +103,7 @@ data "aws_ami" "stack" {
 
   filter {
     name   = "name"
-    values = ["ami-stack-5"]
+    values = ["ami-ecs-stack-5"]
   }
 }
 resource "aws_instance" "application_server" {
