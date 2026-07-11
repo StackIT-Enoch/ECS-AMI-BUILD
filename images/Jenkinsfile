@@ -52,7 +52,7 @@ pipeline {
         stage('Checkout and load prompt') {
             steps {
                 script {
-                    def promptFile = 'CLIXX-AMI-BUILD/stackterraform/images/ai-source-audit-prompt.txt'
+                    def promptFile = 'images/ai-source-audit-prompt.txt'
 
                     if (fileExists(promptFile)) {
                         claudePrompt = readFile(file: promptFile, encoding: 'UTF-8').trim()
