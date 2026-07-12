@@ -116,7 +116,7 @@ resource "aws_instance" "application_server" {
   iam_instance_profile        = "stack-jenkins-aut"
 
   tags = {
-    Name = "aut-bastion"
+    Name = "aut-ecs-test"
   }
 }
 
